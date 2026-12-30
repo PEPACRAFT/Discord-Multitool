@@ -1,0 +1,122 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM All · 04/05/2010</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;background:#101116;color:#f6f6fc;font:16px/1.5 "Segoe UI",sans-serif;margin:0}
+main{width:min(720px,94%);margin:6vh auto}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px;justify-content:space-between}b{color:#a7afff;letter-spacing:2px}
+#bot{color:#60d7a8}section{border:1px solid #363640;background:#1c1d25;border-radius:20px;padding:clamp(16px,4vw,36px)}
+h1{font-size:30px;margin:6px 0}p,small,summary{color:#bec0d1}small{font-size:14px}button,input,textarea,select{font:inherit;border:1px solid #414350;border-radius:9px;padding:11px 15px;color:inherit;background:#282932}
+button,summary{cursor:pointer}button:hover{background:#383a49}button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #98a2ff}
+button.primary{background:#545ee0;border-color:transparent;font-weight:600}button.primary:hover{background:#414bcd}
+button:disabled{opacity:.55;cursor:wait}input,textarea,select{width:100%;margin:8px 0 12px;background:#13141b}
+textarea{resize:vertical;min-height:180px}#list{max-height:45vh;overflow:auto;display:grid;gap:8px}
+#list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;overflow-wrap:anywhere}
+details,footer{margin-top:24px;border-top:1px solid #393a46;padding-top:18px}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#12131b;padding:18px;border-radius:12px;font:inherit;max-height:40vh;overflow:auto}
+progress{width:100%;accent-color:#7984ff}#error{color:#ff979f;white-space:pre-wrap}
+</style>
+<main><header><b>04/05/2010　/　DM ALL</b><span id="bot"></span></header>
+<section><small id="step"></small><h1 id="title"></h1><div id="body"></div><footer id="actions"></footer><div id="error" role="alert"></div></section>
+<p>Seuls les membres abonnés reçoivent les annonces. Garde la console ouverte. Fermer cet onglet ne suspend pas l’envoi.</p></main>
+<script>
+const $=id=>document.getElementById(id),key=location.hash.slice(1)||sessionStorage.session
+history.replaceState(null,'','/');sessionStorage.session=key
+let server,role,details,draft='',busy=false,timer,servers=[]
+const body=$('body'),actions=$('actions')
+function el(tag,text=''){let n=document.createElement(tag);n.textContent=text;return n}
+async function api(op,...args){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Session':key,'Content-Type':'application/json'},body:JSON.stringify({op,args})})
+ if(!r.ok)throw Error('Session inaccessible. Rouvre DM All dans la console.')
+ const obj=await r.json();if(obj.error)throw Error(obj.error);return obj.data
+}
+async function run(fn){
+ if(busy)return
+ busy=true;$('error').textContent=''
+ try{await fn()}catch(e){$('error').textContent=e.message}
+ finally{busy=false}
+}
+function button(label,fn,primary=false){
+ const b=el('button',label);if(primary)b.className='primary'
+ b.onclick=async()=>{b.disabled=true;await run(fn);b.disabled=false};return b
+}
+function page(n,title){
+ clearTimeout(timer);$('step').textContent=n?('ÉTAPE '+n+' / 4'+(n>1?'　·　'+server.name:'')):'ANNONCES PRIVÉES'
+ $('title').textContent=title;body.replaceChildren();actions.replaceChildren();$('error').textContent=''
+}
+function list(items,choose){
+ const q=el('input'),out=el('div');out.id='list';q.placeholder='Rechercher par nom ou identifiant'
+ q.oninput=()=>{
+  out.replaceChildren()
+  for(let item of items.filter(x=>(x.name+' '+x.id).toLowerCase().includes(q.value.toLowerCase()))){
+   const b=button(item.name,()=>choose(item));b.append(el('small',item.id));out.append(b)
+  }
+  if(!out.children.length)out.append(el('p','Aucun résultat.'))
+ }
+ q.onkeydown=e=>{if(e.key==='Enter')out.querySelector('button')?.click();if(e.key==='ArrowDown'){e.preventDefault();out.querySelector('button')?.focus()}}
+ out.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();(e.key==='ArrowUp'?e.target.previousElementSibling||q:e.target.nextElementSibling)?.focus()}}
+ body.append(q,out);q.oninput();q.focus()
+}
+async function home(){
+ const d=await api('servers');servers=d.servers;$('bot').textContent='● '+d.bot
+ page(1,'Choisis un serveur')
+ body.append(el('small','Pour utiliser dmall, réserve ce rôle au choix facultatif « Recevoir les annonces en MP » dans l’accueil du serveur. Sans ce rôle, les abonnements par bouton restent actifs.'))
+ list(servers,async g=>{if(server?.id!==g.id)draft='';server=g;await audience()})
+ actions.append(button('Actualiser',home))
+}
+async function audience(){
+ details=await api('details',server.id)
+ page(2,'Qui doit recevoir le message ?')
+ body.append(el('p',details.dmall?'Rôle dmall · uniquement les membres inscrits volontairement via l’accueil. Un autre rôle restreint davantage la sélection.':details.count+' abonnement(s) enregistré(s). Les membres et les rôles seront vérifiés avant confirmation.'))
+ const row=el('div');row.className='row'
+ row.append(button(details.dmall?'@everyone · dmall':'@everyone · tous les abonnés',()=>{role={id:'',name:'@everyone'};compose()},true),button('Un rôle',roles))
+ const box=el('details');box.open=!details.count
+ box.append(el('summary','Publier les boutons d’abonnement dans un salon'))
+ const sel=el('select')
+ for(let c of details.channels)sel.add(new Option('# '+c.name+' · '+c.id,c.id))
+ box.append(el('p','Les membres pourront choisir de recevoir les annonces en MP ou se désabonner. Le bot doit être connecté pour traiter leur choix.'))
+ if(sel.length)box.append(sel,button('Publier le panneau',async()=>{
+   if(!confirm('Publier les boutons dans '+sel.selectedOptions[0].text+' sur '+server.name+' ?'))return
+   await api('panel',server.id,sel.value);box.replaceChildren(el('p','Panneau publié. Actualise le compteur après les inscriptions.'))
+ }))
+ else box.append(el('p','Aucun salon accessible en écriture.'))
+ body.append(row);if(!details.dmall)body.append(box);actions.append(button('‹ Serveurs',home),button('Actualiser',audience))
+}
+function roles(){
+ page(2,'Choisis un rôle')
+ list(details.roles,r=>{role=r;compose()});actions.append(button('‹ Audience',audience))
+}
+function compose(){
+ page(3,'Rédige ton annonce')
+ const t=el('textarea'),count=el('small');t.maxLength=1600;t.placeholder='Ton message…';t.value=draft
+ t.oninput=()=>{draft=t.value;count.textContent=draft.length+' / 1 600'};t.oninput()
+ body.append(el('p',(details.dmall?'dmall · ':'Abonnés · ')+role.name+'　·　Mentions silencieuses'),t,count)
+ actions.append(button('‹ Audience',audience),button('Vérifier les destinataires',async()=>{
+  if(!draft.trim())throw Error('Écris un message avant de continuer.')
+  statusPage(await api('preview',server.id,role.id,draft))
+ },true));t.focus()
+}
+function statusPage(s){
+ if(s.phase==='idle')return home()
+ if(s.phase==='ready'){
+  page(0,'Confirmer l’envoi ?');$('step').textContent='ÉTAPE 4 / 4　·　'+s.server
+  body.append(el('p',s.target+'　·　'+s.count+' destinataire(s) abonné(s)'),el('pre',s.server+'\n'+s.text+'\n\nPour arrêter toutes les annonces de ce bot, réponds STOP.'),el('small','Aperçu valable 5 minutes. Chaque personne recevra un MP distinct.'))
+  actions.append(button('‹ Modifier',async()=>{await api('stop');if(server&&role)compose();else await home()}),button('Confirmer et envoyer '+s.count+' MP',async()=>statusPage(await api('confirm',s.token)),true));return
+ }
+ const running=['checking','sending'].includes(s.phase)
+ page(0,({checking:'Vérification des abonnés',sending:'Envoi en cours',empty:'Aucun abonné éligible',done:'Envoi terminé',stopped:'Opération arrêtée',error:'Opération interrompue'})[s.phase])
+ if(s.server)body.append(el('p',s.server+'　·　'+s.target))
+ if(s.phase==='empty')body.append(el('p','Vérifie les inscriptions et le rôle sélectionné.'))
+ if(s.total){
+  const progress=el('progress');progress.max=s.total;progress.value=s.processed
+  body.append(progress,el('p',s.processed+' / '+s.total+' traités　·　'+s.sent+' envoyés　·　'+s.failed+' refusés　·　'+s.skipped+' ignorés'))
+ }
+ if(s.error)body.append(el('p',s.error))
+ if(running){
+  actions.append(button('Arrêter',async()=>statusPage(await api('stop'))),button('Actualiser',refresh))
+  timer=setTimeout(()=>run(refresh),1300)
+ }else actions.append(button('Retour aux serveurs',async()=>{draft='';await home()}))
+}
+async function refresh(){return statusPage(await api('status'))}
+run(async()=>{const state=await api('status');if(state.phase==='idle')return home();const d=await api('servers');$('bot').textContent='● '+d.bot;statusPage(state)})
+</script></html>

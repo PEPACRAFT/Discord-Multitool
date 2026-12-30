@@ -1,0 +1,3 @@
+words-fr.tsv et adj-fr.tsv : lemmes et adjectifs extraits de Lexique 3.83, Boris New et Christophe Pallier, avec translittérations pour les pseudonymes. https://www.lexique.org/databases/Lexique383/ — licence CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+adj-en.tsv et words-en.tsv : Princeton WordNet 3.0, entrées simples filtrées et définitions abrégées. Voir LICENCE-WordNet.txt. https://wordnet.princeton.edu/
+

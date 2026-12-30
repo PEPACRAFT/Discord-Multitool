@@ -1,0 +1,109 @@
+﻿04/05/2010  •  CONNEXIONS, BOT ET WEBHOOKS
+
+[14] Connexions
+Choisis Ajouter avec ↑ ↓ puis Entrée. Donne un nom local au profil.
+Pour un bot officiel, colle son jeton depuis le portail développeur Discord.
+Pour un webhook entrant, copie son URL depuis les intégrations du salon.
+Utilise Ctrl+V dans le champ masqué puis Entrée. Aucun jeton de compte personnel.
+Les profils sont chiffrés via Windows DPAPI dans %LOCALAPPDATA%\04052010\Connections.
+R renomme le profil. Suppr puis Y retire la copie locale. Cela ne révoque pas le secret
+chez Discord et ne ferme pas la session en cours.
+
+[15] Bot
+Installe ton bot sur ton serveur avec les permissions nécessaires.
+Choisis son profil puis une action avec ↑ ↓ et Entrée. Un seul bot est actif à la fois.
+Une connexion temporaire est possible sans sauvegarde. Un champ vide utilise DISCORD_BOT_TOKEN.
+Bot Control regroupe Profil, Messages, Serveurs, Vocal, Informations et Invitations.
+Utilise les touches 1 à 6 ou les flèches puis Entrée. Échap remonte au menu précédent.
+B change de bot. F3 puis Y déconnecte le bot. Ces opérations arrêtent le vocal et les activités.
+F2 permet de sélectionner un serveur, un salon ou un rôle par nom dans les champs compatibles.
+Dans Invitations, C copie le lien obtenu. Une invitation de salon expire après une utilisation ou une heure.
+Pour envoyer, copie l’ID du salon texte ou du fil en mode développeur Discord.
+Rédige le message, utilise Maj+Entrée pour une nouvelle ligne, puis valide avec Entrée.
+Vérifie le bot, le salon et le texte. Y publie une fois. Échap annule.
+Pour les autres actions, suis les choix numérotés et consulte F1.
+
+[16] Webhooks
+Sélectionne un profil enregistré pour écrire directement au webhook, sans bot.
+Vérifie le nom, l’ID et le message avant de confirmer avec Y. Les mentions sont désactivées.
+Pour lister, créer, tester, renommer, supprimer ou inspecter les webhooks du bot,
+choisis Gérer via un bot et connecte le bot disposant de Gérer les webhooks.
+Les actions par ID concernent les webhooks créés par ce bot.
+
+Le module Discord nécessite .venv/Scripts/python.exe et les dépendances de Sources/requirements.txt.
+
+
+[21] Interface · navigateur local
+Choisis un bot puis garde la console ouverte. Ne partage pas le lien de session.
+Sélectionne un serveur à gauche, puis un salon. L’historique se charge par lots de 40.
+Survole un message pour répondre, réagir, copier son ID ou consulter les détails des fichiers.
+Seuls les messages du bot actif peuvent être modifiés ou supprimés.
+Entrée envoie, Maj+Entrée insère une ligne. Actions du bot ouvre les autres commandes.
+Les permissions du bot et son accès au contenu des messages limitent les données visibles.
+Échap dans la console coupe le serveur local. Ferme aussi l’onglet pour retirer les messages de l’écran.
+
+Interface · Profils et réglages
+Ouvre le réglage du bot en bas à gauche et celui du serveur à côté de son nom.
+Clique sur un auteur ou sa photo pour afficher son profil, ses rôles et les actions disponibles.
+La liste de droite regroupe les participants des messages chargés. Un ID permet de consulter un autre membre.
+Le surnom est local au serveur. Un bannissement demande un motif et la saisie de l’identifiant du membre.
+Les paramètres de profil du bot sont globaux. Les images importées sont limitées à 2 Mio.
+
+Interface · Gestion du serveur
+Clique sur le nom du serveur pour accéder aux rôles, à la communauté et aux invitations.
+Depuis un profil, + ouvre la recherche de rôles et × retire le rôle sélectionné.
+Le bot doit avoir les permissions nécessaires. Certains rôles restent verrouillés.
+Le haut-parleur rejoint le vocal avec le bot en sourdine. La bulle ouvre son chat.
+Le clic droit affiche les actions sur les salons, messages et membres.
+Les brouillons ordinaires restent en mémoire par salon jusqu’à la fermeture ou au rechargement de la page.
+
+Interface · Administration 2.9
+Clique sur le nom du serveur pour ouvrir le menu des actions, ou sur le bouton de réglages voisin.
+Survole un salon puis clique sur la roue dentée. Un clic droit donne aussi accès aux réglages.
+Les options dépendent du type de salon et des droits du bot. Pour modifier une permission,
+choisis le rôle ou indique un ID de membre et affiche les permissions. × refuse, / hérite, ✓ autorise.
+Masquer le contenu ou mettre en sourdine agit uniquement dans cet onglet pour la session en cours.
+La suppression d’un salon est définitive. Vérifie le nom avant de le recopier.
+
+Interface · MP
+Le bouton MP au-dessus des serveurs ouvre les messages privés du bot actif.
+Les nouveaux échanges sont détectés pendant la connexion du bot. Pour un échange plus ancien,
+utilise Retrouver par ID avec l’identifiant de la personne. Cette recherche ne publie rien.
+L’index local dans %LOCALAPPDATA%\04052010\DM contient seulement les ID de conversations
+et de correspondants par bot. L’historique est chargé depuis Discord à l’ouverture.
+
+Tu peux répondre, joindre des fichiers et modifier ou supprimer tes messages de bot.
+Discord peut refuser la livraison. Les anciens échanges ne sont pas tous détectables.
+
+Interface · Version 2.11
+Ctrl+K ouvre la navigation rapide. Ctrl+F recherche dans les messages chargés.
+Glisse ou colle les fichiers dans la conversation. Limite locale de 10 fichiers et 10 Mio au total.
+Préférences permet de redimensionner visuellement le contenu avec le mode compact,
+de changer le thème, de réduire les animations et d’activer la lecture seule pour cette session web.
+Fais glisser la séparation des salons pour changer leur largeur. Le modèle d’embed et les préférences
+sont conservés en clair par bot dans %LOCALAPPDATA%\04052010\Interface. N’y mets aucun secret.
+Les pièces jointes en attente et les brouillons restent dans l’onglet. La session expire après 8 h.
+
+Options avancées · Accès Discord
+Les intents privilégiés sont désactivés par défaut. Si l’application est autorisée dans le portail
+développeur, tu peux définir DISCORD_INTENT_CONTENT ou DISCORD_INTENT_MEMBERS à 1 avant de lancer
+Pseudo.exe pour demander respectivement le contenu des messages ou les événements de membres.
+N’active que ce dont tu as besoin. Une demande non autorisée peut empêcher la connexion.
+
+[22] DM All · annonces sur abonnement
+Choisis ton bot dans la console, puis un serveur dans le navigateur.
+Déplie le panneau d’abonnement, choisis un salon et confirme sa publication.
+Les membres s’inscrivent eux-mêmes avec le bouton. Le bot doit être connecté pour traiter les clics.
+Actualise le compteur. Sélectionne @everyone pour tous les abonnés du serveur ou filtre par rôle.
+Rédige ton message, vérifie les destinataires, puis confirme. L’aperçu expire après cinq minutes.
+Arrêter interrompt les envois restants. Fermer l’onglet seul ne les annule pas. Échap dans la console arrête la session.
+Un membre peut se désabonner dans le salon, ou répondre STOP en MP quand le bot est connecté
+pour se désabonner de tous les serveurs de ce bot. Les abonnements sont propres à ce PC.
+Les ID de serveur et de membre sont conservés par bot dans %LOCALAPPDATA%\04052010\Subscriptions.
+
+Mode dmall · 2.12.1
+Active Server Members Intent dans le portail développeur du bot puis relance Pseudo.exe. La détection est automatique sauf si DISCORD_INTENT_MEMBERS est défini.
+Réserve un rôle unique nommé dmall à la réponse « Recevoir les annonces en MP » dans une question
+facultative de l’accueil Discord. Ne l’attribue jamais automatiquement ou manuellement.
+Dans DM All, @everyone désigne ce rôle et un rôle supplémentaire restreint encore les destinataires.
+STOP reste prioritaire sur dmall. Sans dmall, le système d’abonnement par bouton reste utilisé.
